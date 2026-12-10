@@ -14,6 +14,33 @@ Không sửa bản ghi cũ để làm mất lịch sử. Khi logic thay đổi, 
 
 ## Danh sách bản ghi
 
+- [2026-12-10 — Tích hợp code chuẩn bị bảo vệ ĐATN](2026-12-10-tich-hop-code-bao-ve.md)
+
+- [2026-12-09 — Giới hạn mật khẩu 8–20 ký tự](2026-12-09-gioi-han-mat-khau.md)
+
+- [2026-12-07 — Làm lại trang đăng nhập](2026-12-07-lam-lai-trang-dang-nhap.md)
+
+- [2026-12-07 — Nhiệm vụ mới và hoạt động học gần đây trong quản trị](2026-12-07-hoat-dong-hoc-gan-day-quan-tri.md)
+
+- [2026-12-07 — Theo dõi đầy đủ nhiệm vụ và phiên học trong trang quản trị](2026-12-07-theo-doi-hoc-tap-day-du.md)
+
+- [2026-12-01 — Phát tiếng chuông khi hiện popup nhắc hạn](2026-12-01-tieng-chuong-nhac-han.md)
+
+- [2026-12-01 — Chỉ hiện popup theo mốc nhắc đã đặt](2026-12-01-popup-theo-moc-nhac.md)
+
+- [2026-12-01 — Làm gọn giao diện gợi ý lịch tự học](2026-12-01-lam-gon-goi-y-lich-tu-hoc.md)
+
+- [2026-12-01 — Sửa bố cục bộ lọc phiên tự học](2026-12-01-sua-bo-cuc-phien-tu-hoc.md)
+
+- [2026-12-01 — Ổn định mở từng thứ và hiển thị đủ giờ rảnh](2026-12-01-on-dinh-mo-khung-gio.md)
+
+- [2026-12-01 — Cảnh báo khung giờ rảnh chồng nhau](2026-12-01-canh-bao-gio-ranh-trung.md)
+
+- [2026-12-01 — Thu gọn giao diện giờ rảnh theo tuần](2026-12-01-thu-gon-gio-ranh.md)
+
+- [2026-12-01 — Lịch nhắc theo phút và popup nhắc hạn](2026-12-01-lich-nhac-va-popup.md)
+
+- [2026-11-21 — Khôi phục API local và rút gọn trang Theo dõi học tập](2026-11-21-khoi-phuc-api-va-rut-gon-admin.md)
 - [2026-11-19 — Tích hợp admin vào bản đang chạy](2026-11-19-tich-hop-admin-vao-ban-dang-chay.md)
 - [2026-11-18 — Admin theo dõi học tập sinh viên](2026-11-18-admin-theo-doi-hoc-tap-sinh-vien.md)
 - [2026-11-18 — Admin quản lý tài khoản sinh viên](2026-11-18-admin-quan-ly-tai-khoan-sinh-vien.md)
