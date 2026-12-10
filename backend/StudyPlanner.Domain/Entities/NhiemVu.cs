@@ -26,6 +26,7 @@ public class NhiemVu
     public int? ThoiLuongDuKienPhut { get; set; }
     public int TienDo { get; set; }
     public int? NhacTruocGio { get; set; }
+    public int[]? MocNhacTruocPhut { get; set; }
     public DateTimeOffset? NgayHoanThanh { get; set; }
     public DateTimeOffset? NgayXoa { get; set; }
     public int? MaNhomXoa { get; set; }

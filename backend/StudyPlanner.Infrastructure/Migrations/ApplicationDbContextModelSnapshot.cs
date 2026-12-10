@@ -318,6 +318,42 @@ namespace StudyPlanner.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Entities.LichNhac", b =>
+                {
+                    b.Property<int>("Ma")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("ma");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Ma"));
+
+                    b.Property<int>("MaNhiemVu")
+                        .HasColumnType("integer")
+                        .HasColumnName("ma_nhiem_vu");
+
+                    b.Property<DateTimeOffset?>("NgayHuy")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_huy");
+
+                    b.Property<int>("NhacTruocPhut")
+                        .HasColumnType("integer")
+                        .HasColumnName("nhac_truoc_phut");
+
+                    b.Property<DateTimeOffset>("ThoiDiemNhac")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_diem_nhac");
+
+                    b.HasKey("Ma");
+
+                    b.HasIndex("MaNhiemVu", "NhacTruocPhut", "ThoiDiemNhac")
+                        .IsUnique();
+
+                    b.ToTable("lich_nhac", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_lich_nhac_nhac_truoc_phut", "nhac_truoc_phut BETWEEN 0 AND 525600");
+                        });
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.Entities.LichSuNhiemVu", b =>
                 {
                     b.Property<int>("Ma")
@@ -791,6 +827,10 @@ namespace StudyPlanner.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("mo_ta");
 
+                    b.PrimitiveCollection<int[]>("MocNhacTruocPhut")
+                        .HasColumnType("integer[]")
+                        .HasColumnName("moc_nhac_truoc_phut");
+
                     b.Property<string>("MucDoUuTien")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -1181,6 +1221,10 @@ namespace StudyPlanner.Infrastructure.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("loai");
 
+                    b.Property<int?>("MaLichNhac")
+                        .HasColumnType("integer")
+                        .HasColumnName("ma_lich_nhac");
+
                     b.Property<int>("MaNguoiDung")
                         .HasColumnType("integer")
                         .HasColumnName("ma_nguoi_dung");
@@ -1243,6 +1287,9 @@ namespace StudyPlanner.Infrastructure.Migrations
                         .HasDatabaseName("IX_notifications_NextAttemptAt")
                         .HasFilter("\"trang_thai_phat\" = 'Failed' AND \"lan_thu_tiep_theo_luc\" IS NOT NULL");
 
+                    b.HasIndex("MaLichNhac")
+                        .IsUnique();
+
                     b.HasIndex("ThoiDiemNhac")
                         .HasDatabaseName("IX_notifications_RemindAt")
                         .HasFilter("\"trang_thai_phat\" = 'Pending'");
@@ -1253,7 +1300,8 @@ namespace StudyPlanner.Infrastructure.Migrations
 
                     b.HasIndex("MaNhiemVu", "Loai")
                         .IsUnique()
-                        .HasDatabaseName("IX_notifications_TaskId_Type");
+                        .HasDatabaseName("IX_notifications_TaskId_Type")
+                        .HasFilter("ma_lich_nhac IS NULL");
 
                     b.HasIndex(new[] { "MaNguoiDung", "NgayPhat" }, "UnreadInbox")
                         .HasDatabaseName("IX_notifications_unread")
@@ -1368,6 +1416,17 @@ namespace StudyPlanner.Infrastructure.Migrations
                         .HasConstraintName("FK_class_sessions_courses_CourseId");
 
                     b.Navigation("MonHoc");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Entities.LichNhac", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Entities.NhiemVu", "NhiemVu")
+                        .WithMany()
+                        .HasForeignKey("MaNhiemVu")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("NhiemVu");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.Entities.LichSuNhiemVu", b =>
@@ -1527,6 +1586,11 @@ namespace StudyPlanner.Infrastructure.Migrations
 
             modelBuilder.Entity("StudyPlanner.Domain.Entities.ThongBao", b =>
                 {
+                    b.HasOne("StudyPlanner.Domain.Entities.LichNhac", "LichNhac")
+                        .WithOne("ThongBao")
+                        .HasForeignKey("StudyPlanner.Domain.Entities.ThongBao", "MaLichNhac")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("StudyPlanner.Domain.Entities.NguoiDung", "NguoiDung")
                         .WithMany("DanhSachThongBao")
                         .HasForeignKey("MaNguoiDung")
@@ -1541,6 +1605,8 @@ namespace StudyPlanner.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_notifications_task_items_TaskId");
 
+                    b.Navigation("LichNhac");
+
                     b.Navigation("NguoiDung");
 
                     b.Navigation("NhiemVu");
@@ -1549,6 +1615,11 @@ namespace StudyPlanner.Infrastructure.Migrations
             modelBuilder.Entity("StudyPlanner.Domain.Entities.HocKy", b =>
                 {
                     b.Navigation("DanhSachMonHoc");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Entities.LichNhac", b =>
+                {
+                    b.Navigation("ThongBao");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.Entities.MonHoc", b =>

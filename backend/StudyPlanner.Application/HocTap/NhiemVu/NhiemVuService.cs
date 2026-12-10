@@ -459,6 +459,12 @@ public sealed class NhiemVuService(IHocTapStore store, HocTapDieuPhoi dieuPhoi, 
         n.MaHocKy = scope.HocKy; n.MaMonHoc = scope.MonHoc; n.Loai = r.Loai ?? (scope.MonHoc.HasValue ? LoaiNhiemVu.Assignment : LoaiNhiemVu.Personal);
         n.MucDoUuTien = r.MucDoUuTien; n.HanHoanThanh = r.HanHoanThanh?.ToUniversalTime(); n.BatDauSuKien = r.BatDauSuKien?.ToUniversalTime(); n.KetThucSuKien = r.KetThucSuKien?.ToUniversalTime();
         n.ThoiLuongDuKienPhut = r.ThoiLuongDuKienPhut; n.NhacTruocGio = r.NhacTruocGio;
+        if (r.MocNhacTruocPhut is { } offsets)
+        {
+            if (offsets.Any(x => x is < 0 or > 525600))
+                throw Invalid("Mỗi mốc nhắc phải nằm trong khoảng 0 đến 525.600 phút.");
+            n.MocNhacTruocPhut = offsets.Length == 0 ? null : offsets.Distinct().OrderDescending().ToArray();
+        }
     }
     private static void KiemTra(NhiemVuRequest r)
     {
@@ -546,6 +552,7 @@ public sealed class NhiemVuService(IHocTapStore store, HocTapDieuPhoi dieuPhoi, 
         return new(n.Ma,n.MaHocKy,n.MaMonHoc,n.MaNhiemVuCha,n.TieuDe,n.MoTa,n.Loai,n.MucDoUuTien,n.HanHoanThanh,han.Han,han.Nguon,n.BatDauSuKien,n.KetThucSuKien,n.TrangThai,n.TienDo,estimate,remaining,missing,branch.Count>1,n.TienDo<100 && han.Han.HasValue && han.Han<now,n.NhacTruocGio,n.NgayHoanThanh,n.NgayTao,n.NgayCapNhat)
         {
             DaGhim = n.DaGhim,
+            MocNhacTruocPhut = n.MocNhacTruocPhut,
             Checklist = DocChecklist(n),
             TieuDeNhiemVuCha = n.MaNhiemVuCha is int maCha ? map.GetValueOrDefault(maCha)?.TieuDe : null,
             DuongDanNhiemVuCha = ancestors,
@@ -554,7 +561,7 @@ public sealed class NhiemVuService(IHocTapStore store, HocTapDieuPhoi dieuPhoi, 
     private static string Snapshot(NhiemVu n) => Snapshot(n, null);
     private static string Snapshot(NhiemVu n, string[]? buocDaThem)
     {
-        var snapshot = new { n.TieuDe,n.MoTa,Checklist = DocChecklist(n),n.MaNhiemVuCha,n.MaHocKy,n.MaMonHoc,n.Loai,n.MucDoUuTien,n.HanHoanThanh,n.BatDauSuKien,n.KetThucSuKien,n.TienDo,n.TrangThai,n.ThoiLuongDuKienPhut,n.NhacTruocGio,n.NgayHoanThanh };
+        var snapshot = new { n.TieuDe,n.MoTa,Checklist = DocChecklist(n),n.MaNhiemVuCha,n.MaHocKy,n.MaMonHoc,n.Loai,n.MucDoUuTien,n.HanHoanThanh,n.BatDauSuKien,n.KetThucSuKien,n.TienDo,n.TrangThai,n.ThoiLuongDuKienPhut,n.NhacTruocGio,n.MocNhacTruocPhut,n.NgayHoanThanh };
         if (buocDaThem is null) return JsonSerializer.Serialize(snapshot, Json);
         var chiTiet = JsonSerializer.SerializeToNode(snapshot, Json)!.AsObject();
         chiTiet["loaiHoatDong"] = "StepsAdded";

@@ -17,5 +17,6 @@ public sealed class NhiemVuRequest
     public DateTimeOffset? KetThucSuKien { get; init; }
     [Range(1,100000)] public int? ThoiLuongDuKienPhut { get; init; }
     [Range(0,8760)] public int? NhacTruocGio { get; init; }
+    [MaxLength(5)] public int[]? MocNhacTruocPhut { get; init; }
     public bool HuyPhienLienQuan { get; init; }
 }
