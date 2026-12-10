@@ -39,6 +39,7 @@ public class NhiemVuConfiguration : IEntityTypeConfiguration<NhiemVu>
         builder.Property(x => x.MaNhomXoa).HasColumnName("ma_nhom_xoa");
         builder.Property(x => x.MaChaTruocKhiXoa).HasColumnName("ma_cha_truoc_khi_xoa");
         builder.HasQueryFilter(x => x.NgayXoa == null);
+        builder.Property(x => x.MocNhacTruocPhut).HasColumnName("moc_nhac_truoc_phut");
         builder.HasIndex(x => new { x.MaNguoiDung, x.MaNhomXoa }).HasFilter("ngay_xoa IS NOT NULL");
         builder.Property(x => x.NgayTao).HasColumnName("ngay_tao");
         builder.Property(x => x.NgayCapNhat).HasColumnName("ngay_cap_nhat");

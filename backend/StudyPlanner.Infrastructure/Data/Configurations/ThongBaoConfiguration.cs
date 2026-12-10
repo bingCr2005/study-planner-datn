@@ -15,6 +15,7 @@ public class ThongBaoConfiguration : IEntityTypeConfiguration<ThongBao>
         builder.Property(x => x.Ma).HasColumnName("ma");
         builder.Property(x => x.MaNguoiDung).HasColumnName("ma_nguoi_dung");
         builder.Property(x => x.MaNhiemVu).HasColumnName("ma_nhiem_vu");
+        builder.Property(x => x.MaLichNhac).HasColumnName("ma_lich_nhac");
         builder.Property(x => x.Loai).HasColumnName("loai");
         builder.Property(x => x.NoiDung).HasColumnName("noi_dung");
         builder.Property(x => x.ThoiDiemNhac).HasColumnName("thoi_diem_nhac");
@@ -48,9 +49,9 @@ public class ThongBaoConfiguration : IEntityTypeConfiguration<ThongBao>
         builder.Property(x => x.NgayPhat).HasColumnType("timestamp with time zone");
         builder.Property(x => x.NgayDoc).HasColumnType("timestamp with time zone");
         builder.Property(x => x.LanThuTiepTheoLuc).HasColumnType("timestamp with time zone");
-        // Loai hiện chỉ có DeadlineReminder: kết hợp CHECK và unique tạo tối đa một nhắc/task.
-        // Nếu bổ sung Loai, cần rà lại cardinality ERD và nghiệp vụ lên lịch.
-        builder.HasIndex(x => new { x.MaNhiemVu, x.Loai }).IsUnique();
+        builder.HasIndex(x => new { x.MaNhiemVu, x.Loai }).IsUnique().HasFilter("ma_lich_nhac IS NULL");
+        builder.HasOne(x => x.LichNhac).WithOne(x => x.ThongBao)
+            .HasForeignKey<ThongBao>(x => x.MaLichNhac).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(x => new { x.MaNguoiDung, x.NgayPhat }).HasDatabaseName("IX_notifications_delivered").HasFilter("\"trang_thai_phat\" = 'Delivered'");
         builder.HasIndex(x => new { x.MaNguoiDung, x.NgayPhat }, "UnreadInbox").HasDatabaseName("IX_notifications_unread").HasFilter("\"trang_thai_phat\" = 'Delivered' AND \"ngay_doc\" IS NULL");
         builder.HasIndex(x => x.ThoiDiemNhac).HasFilter("\"trang_thai_phat\" = 'Pending'");

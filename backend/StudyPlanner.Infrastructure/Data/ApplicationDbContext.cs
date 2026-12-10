@@ -15,6 +15,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<LichHoc> DanhSachLichHoc => Set<LichHoc>();
     public DbSet<NhiemVu> DanhSachNhiemVu => Set<NhiemVu>();
     public DbSet<ThongBao> DanhSachThongBao => Set<ThongBao>();
+    public DbSet<LichNhac> DanhSachLichNhac => Set<LichNhac>();
     public DbSet<LichSuNhiemVu> DanhSachLichSuNhiemVu => Set<LichSuNhiemVu>();
     public DbSet<KhungGioRanh> DanhSachKhungGioRanh => Set<KhungGioRanh>();
     public DbSet<NgoaiLeGioRanh> DanhSachNgoaiLeGioRanh => Set<NgoaiLeGioRanh>();
@@ -38,6 +39,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<PhienTuHoc>().HasQueryFilter(x => x.NhiemVu.NgayXoa == null);
         modelBuilder.Entity<KhoangThoiGianHoc>().HasQueryFilter(x => x.NhiemVu.NgayXoa == null);
         modelBuilder.Entity<ThongBao>().HasQueryFilter(x => x.NhiemVu.NgayXoa == null);
+        modelBuilder.Entity<LichNhac>().HasQueryFilter(x => x.NhiemVu.NgayXoa == null);
         modelBuilder.Entity<TepDinhKemNhiemVu>().HasQueryFilter(x => x.NhiemVu.NgayXoa == null);
     }
 }

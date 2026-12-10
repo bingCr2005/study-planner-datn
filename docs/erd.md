@@ -1,6 +1,8 @@
 # Cơ sở dữ liệu Study Planner
 
-**Hiện hành 15/11/2026: 17 bảng nghiệp vụ, 27 FK.** Đã áp dụng migration dọn `truong`, `khoa`, `khoa_hoc`, `lop_sinh_vien`, `lich_nhac` và hai cột liên kết cũ. Tệp đính kèm đã có API/giao diện. Xem [toàn bộ bảng, số bản ghi và vai trò hiện hành](database-tables.md) và [kiểm chứng migration](history/2026-11-15-don-bang-cu-va-tep-dinh-kem.md). Các số liệu 22/34 và ERD tổ chức ở phần dưới mô tả trạng thái trước ngày 15/11, được giữ làm lịch sử.
+**Hiện hành 01/12/2026: 18 bảng nghiệp vụ, 29 khóa ngoại.** `nhiem_vu` liên kết một–nhiều với `lich_nhac`. Một lịch nhắc có tối đa một `thong_bao` qua cột `ma_lich_nhac` có thể để trống đối với thông báo trực tiếp. `lich_nhac.ma` và các khóa ngoại liên quan dùng `integer`. Xem [migration và luồng nhắc](history/2026-12-01-lich-nhac-va-popup.md).
+
+**Lịch sử 15/11/2026: 17 bảng nghiệp vụ, 27 FK.** Đã áp dụng migration dọn `truong`, `khoa`, `khoa_hoc`, `lop_sinh_vien`, `lich_nhac` cũ và hai cột liên kết cũ. Tệp đính kèm đã có API/giao diện. Xem [toàn bộ bảng và vai trò](database-tables.md) và [kiểm chứng migration](history/2026-11-15-don-bang-cu-va-tep-dinh-kem.md). Các số liệu 22/34 và ERD tổ chức ở phần dưới mô tả trạng thái trước ngày 15/11, được giữ làm lịch sử.
 
 **Lịch sử đối chiếu 14/11/2026:** model lúc đó có **22 bảng / 34 FK**; database Development đã được sao lưu, diễn tập và áp dụng các migration còn thiếu ngày 14/11/2026; xem [bản ghi cập nhật database](history/2026-11-14-ap-dung-migration-database.md). Phần ERD 11 bảng và phạm vi ban đầu phía sau là lịch sử. Code đã có lập lịch tự học, `phien_tap_trung` và FK nhóm focus trên đoạn thực học; lượt mới bổ sung cấu hình chung, ngoại lệ giờ rảnh và nhắc kế hoạch. Xem [module lập kế hoạch](modules/07-goi-y-cong-viec.md), [module đồng hồ](modules/09-dong-ho-tap-trung.md) và [bản ghi triển khai](history/2026-11-14-cai-tien-lap-ke-hoach.md).
 

@@ -16,6 +16,7 @@ public sealed class TheoDoiHocTapQuery
     [Range(1, int.MaxValue)] public int? MaHocKy { get; init; }
     [Range(1, int.MaxValue)] public int? MaMonHoc { get; init; }
     public TrangThaiNhiemVu? TrangThai { get; init; }
+    public LoaiNhiemVu? Loai { get; init; }
     public bool ChiQuaHan { get; init; }
     public bool GomBuocNho { get; init; }
     [Range(1, int.MaxValue)] public int Trang { get; init; } = 1;
@@ -27,8 +28,8 @@ public sealed class TheoDoiHocTapQuery
 // vô tình lọt ra ngoài khi DTO nhiệm vụ của sinh viên được bổ sung trường mới.
 public sealed record NhiemVuTheoDoi(int Ma, int MaSinhVien, string HoTen, string? MaSoSinhVien,
     int? MaHocKy, string? TenHocKy, int? MaMonHoc, string? TenMonHoc, int? MaNhiemVuCha,
-    string TieuDe, TrangThaiNhiemVu TrangThai, MucDoUuTienNhiemVu MucDoUuTien,
-    int TienDo, DateTimeOffset? HanHieuLuc, DateTimeOffset? NgayHoanThanh, bool CoBuocNho);
+    string TieuDe, LoaiNhiemVu Loai, TrangThaiNhiemVu TrangThai, MucDoUuTienNhiemVu MucDoUuTien,
+    int TienDo, DateTimeOffset? HanHieuLuc, DateTimeOffset? NgayHoanThanh, DateTimeOffset NgayTao, bool CoBuocNho);
 public sealed record TongQuanHocTap(int TongNhiemVu, int HoanThanh, int DangLam, int ChuaBatDau,
     int QuaHan, int SoSinhVienCoNhiemVu, DateTimeOffset KiemTraLuc);
 public sealed record PhamViTheoDoi(int Ma, string Ten, int? MaHocKy);
@@ -36,14 +37,14 @@ public sealed record HoSoTheoDoi(int Ma, string HoTen, string? MaSoSinhVien, boo
     string MuiGio, IReadOnlyList<PhamViTheoDoi> HocKy, IReadOnlyList<PhamViTheoDoi> MonHoc);
 public sealed record PhienTheoDoi(int Ma, int MaNhiemVu, string TieuDeNhiemVu,
     DateTimeOffset BatDauDuKien, DateTimeOffset KetThucDuKien, TrangThaiPhienTuHoc TrangThai);
-public sealed record TongHopThoiGianHoc(int SoPhien, long TongMiliGiay, long BamGioMiliGiay, long NhapTayMiliGiay);
+public sealed record LuotTapTrungTheoDoi(int Ma, string? TieuDeNhiemVu, DateTimeOffset KetThuc, long ThoiGianMiliGiay, bool NhapThuCong, bool TuPhienCu);
+public sealed record TongHopThoiGianHoc(int SoPhien, long TongMiliGiay, long BamGioMiliGiay, long NhapTayMiliGiay)
+{
+    public IReadOnlyList<LuotTapTrungTheoDoi> GanDay { get; init; } = [];
+}
 
 public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider clock)
 {
-    private IQueryable<NhiemVu> HocTap() => db.DanhSachNhiemVu.AsNoTracking().Where(n =>
-        n.NguoiDung.VaiTro == VaiTroNguoiDung.Student && n.Loai != LoaiNhiemVu.Personal &&
-        (n.MaHocKy != null || n.MaMonHoc != null));
-
     private static void KiemTra(TheoDoiHocTapQuery q)
     {
         // Kiểm tra cả khi service được gọi trực tiếp, không chỉ dựa vào MVC.
@@ -51,8 +52,9 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
         if (!Validator.TryValidateObject(q, new ValidationContext(q), errors, true))
             throw new HocTapException(400, "VALIDATION_ERROR", string.Join(" ", errors.Select(e => e.ErrorMessage)));
         if ((long)(q.Trang - 1) * q.KichThuocTrang > int.MaxValue ||
-            (q.TrangThai.HasValue && !Enum.IsDefined(q.TrangThai.Value)))
-            throw new HocTapException(400, "VALIDATION_ERROR", "Trang hoặc trạng thái không hợp lệ.");
+            (q.TrangThai.HasValue && !Enum.IsDefined(q.TrangThai.Value)) ||
+            (q.Loai.HasValue && !Enum.IsDefined(q.Loai.Value)))
+            throw new HocTapException(400, "VALIDATION_ERROR", "Trang, trạng thái hoặc loại nhiệm vụ không hợp lệ.");
     }
 
     public async Task KiemTraSinhVienAsync(int id, CancellationToken ct)
@@ -75,12 +77,13 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
             (!q.MaSinhVien.HasValue || c.HocKy.MaNguoiDung == q.MaSinhVien) &&
             (!q.MaHocKy.HasValue || c.MaHocKy == q.MaHocKy), ct))
             throw new HocTapException(404, "RESOURCE_NOT_FOUND", "Môn học không thuộc phạm vi đã chọn.");
-        var query = HocTap();
+        var query = db.DanhSachNhiemVu.AsNoTracking().Where(n => n.NguoiDung.VaiTro == VaiTroNguoiDung.Student);
         if (q.MaSinhVien.HasValue) query = query.Where(n => n.MaNguoiDung == q.MaSinhVien);
         if (q.MaHocKy.HasValue) query = query.Where(n => n.MaHocKy == q.MaHocKy);
         if (q.MaMonHoc.HasValue) query = query.Where(n => n.MaMonHoc == q.MaMonHoc);
         if (!q.GomBuocNho) query = query.Where(n => n.MaNhiemVuCha == null);
         if (q.TrangThai.HasValue) query = query.Where(n => n.TrangThai == q.TrangThai);
+        if (q.Loai.HasValue) query = query.Where(n => n.Loai == q.Loai);
         var keyword = q.TuKhoa?.Trim();
         if (!string.IsNullOrEmpty(keyword))
         {
@@ -113,7 +116,7 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
     {
         var rows = await query.Select(n => new NhiemVuTheoDoi(n.Ma, n.MaNguoiDung, n.NguoiDung.HoTen, n.NguoiDung.MaSoSinhVien,
             n.MaHocKy, n.HocKy == null ? null : n.HocKy.Ten, n.MaMonHoc, n.MonHoc == null ? null : n.MonHoc.Ten,
-            n.MaNhiemVuCha, n.TieuDe, n.TrangThai, n.MucDoUuTien, n.TienDo, null, n.NgayHoanThanh, n.DanhSachNhiemVuCon.Any())).ToListAsync(ct);
+            n.MaNhiemVuCha, n.TieuDe, n.Loai, n.TrangThai, n.MucDoUuTien, n.TienDo, null, n.NgayHoanThanh, n.NgayTao, n.DanhSachNhiemVuCon.Any())).ToListAsync(ct);
         // Hai SELECT cùng ảnh chụp RepeatableRead và cùng thứ tự phân trang.
         // Tái dùng biểu thức SQL tính hạn kế thừa, tránh tải từng cây nhiệm vụ
         // và tránh trường hợp hạn/bản ghi lệch nhau khi sinh viên sửa đồng thời.
@@ -126,8 +129,8 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         var query = await LocAsync(q, ct);
         var total = await query.CountAsync(ct);
-        var page = query.OrderByDescending(n => n.NgayTao).ThenBy(n => n.Ma)
-            .Skip((q.Trang - 1) * q.KichThuocTrang).Take(q.KichThuocTrang).OrderByDescending(n => n.NgayTao).ThenBy(n => n.Ma);
+        var page = query.OrderByDescending(n => n.NgayTao).ThenByDescending(n => n.Ma)
+            .Skip((q.Trang - 1) * q.KichThuocTrang).Take(q.KichThuocTrang).OrderByDescending(n => n.NgayTao).ThenByDescending(n => n.Ma);
         var rows = await DocNhiemVuAsync(page, ct);
         await tx.CommitAsync(ct);
         return new(rows, q.Trang, q.KichThuocTrang, total);
@@ -153,8 +156,7 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         await KiemTraSinhVienAsync(studentId, ct);
         var query = db.DanhSachPhienTuHoc.AsNoTracking().Where(p => p.MaNguoiDung == studentId &&
-            p.NhiemVu.MaNguoiDung == studentId && p.NhiemVu.Loai != LoaiNhiemVu.Personal &&
-            (p.NhiemVu.MaHocKy != null || p.NhiemVu.MaMonHoc != null) &&
+            p.NhiemVu.MaNguoiDung == studentId && p.NhiemVu.NgayXoa == null &&
             p.BatDauDuKien < den && p.KetThucDuKien > tu);
         var total = await query.CountAsync(ct);
         var rows = await query.OrderBy(p => p.BatDauDuKien).ThenBy(p => p.Ma).Skip((trang - 1) * 20).Take(20)
@@ -168,18 +170,29 @@ public sealed class TheoDoiHocTapService(ApplicationDbContext db, TimeProvider c
         KiemTraKhoang(tu, den, 1);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         await KiemTraSinhVienAsync(studentId, ct);
-        // Chỉ cộng bản ghi đã kết thúc trong [từ, đến), không lấy giờ dự kiến
-        // thay cho giờ thực học. Loại phiên tự do, nhiệm vụ cá nhân và thùng rác.
+        // Chỉ cộng bản ghi đã kết thúc trong [từ, đến), gồm cả tập trung tự do.
         // Đây là thời gian sinh viên ghi nhận; bản nhập tay được cộng riêng để
         // admin không hiểu nhầm tất cả thời lượng đều được đồng hồ đo tự động.
-        var query = db.DanhSachPhienTapTrung.AsNoTracking().Where(p => p.MaNguoiDung == studentId && p.NhiemVu != null &&
-            p.NhiemVu.MaNguoiDung == studentId && p.NhiemVu.Loai != LoaiNhiemVu.Personal &&
-            (p.NhiemVu.MaHocKy != null || p.NhiemVu.MaMonHoc != null) &&
-            p.NhiemVu.NgayXoa == null && p.TrangThai == "Completed" && p.KetThuc >= tu && p.KetThuc < den);
-        var summary = await query.GroupBy(_ => 1).Select(g => new TongHopThoiGianHoc(g.Count(), g.Sum(p => p.SoMiliGiayDaHoc),
-            g.Sum(p => p.NhapThuCong ? 0L : p.SoMiliGiayDaHoc), g.Sum(p => p.NhapThuCong ? p.SoMiliGiayDaHoc : 0L))).SingleOrDefaultAsync(ct);
+        var focus = db.DanhSachPhienTapTrung.AsNoTracking().Where(p => p.MaNguoiDung == studentId &&
+            (p.MaNhiemVu == null || (p.NhiemVu != null && p.NhiemVu.MaNguoiDung == studentId && p.NhiemVu.NgayXoa == null)) &&
+            p.TrangThai == "Completed" && p.KetThuc >= tu && p.KetThuc < den)
+            .Select(p => new { p.Ma, Title = p.NhiemVu == null ? null : p.NhiemVu.TieuDe, End = p.KetThuc!.Value,
+                Ms = p.SoMiliGiayDaHoc, p.NhapThuCong, TuPhienCu = false });
+        // Phiên bắt đầu qua API cũ có thể chỉ có khoảng thực học. Các khoảng đã
+        // liên kết với bộ đếm giờ được tính qua bản ghi tập trung để tránh cộng hai lần.
+        var legacy = db.DanhSachKhoangThoiGianHoc.AsNoTracking()
+            .Where(d => d.MaNguoiDung == studentId && d.MaPhienTapTrung == null && d.PhienTuHoc != null &&
+                d.PhienTuHoc.MaNguoiDung == studentId && d.PhienTuHoc.TrangThai == TrangThaiPhienTuHoc.Completed &&
+                d.NhiemVu.MaNguoiDung == studentId && d.NhiemVu.NgayXoa == null && d.KetThucThucTe >= tu && d.KetThucThucTe < den)
+            .Select(d => new { d.Ma, Title = (string?)d.NhiemVu.TieuDe, End = d.KetThucThucTe!.Value,
+                Ms = (long)Math.Floor((d.KetThucThucTe!.Value - d.BatDauThucTe).TotalMilliseconds), NhapThuCong = false, TuPhienCu = true });
+        var query = focus.Concat(legacy);
+        var summary = await query.GroupBy(_ => 1).Select(g => new TongHopThoiGianHoc(g.Count(), g.Sum(p => p.Ms),
+            g.Sum(p => p.NhapThuCong ? 0L : p.Ms), g.Sum(p => p.NhapThuCong ? p.Ms : 0L))).SingleOrDefaultAsync(ct);
+        var recent = await query.OrderByDescending(p => p.End).ThenBy(p => p.TuPhienCu).ThenByDescending(p => p.Ma).Take(10)
+            .Select(p => new LuotTapTrungTheoDoi(p.Ma, p.Title, p.End, p.Ms, p.NhapThuCong, p.TuPhienCu)).ToListAsync(ct);
         await tx.CommitAsync(ct);
-        return summary ?? new(0, 0, 0, 0);
+        return (summary ?? new(0, 0, 0, 0)) with { GanDay = recent };
     }
 
     private static void KiemTraKhoang(DateTimeOffset tu, DateTimeOffset den, int trang)

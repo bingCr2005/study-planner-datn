@@ -9,6 +9,7 @@ public sealed record NhiemVuResponse(int Ma, int? MaHocKy, int? MaMonHoc, int? M
     DateTimeOffset? NgayHoanThanh, DateTimeOffset NgayTao, DateTimeOffset NgayCapNhat)
 {
     public bool DaGhim { get; init; }
+    public int[]? MocNhacTruocPhut { get; init; }
     public string? TieuDeNhiemVuCha { get; init; }
     public IReadOnlyList<NhiemVuChaTomTat> DuongDanNhiemVuCha { get; init; } = [];
     public IReadOnlyList<MucChecklist> Checklist { get; init; } = [];

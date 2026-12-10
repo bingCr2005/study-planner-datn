@@ -8,8 +8,7 @@ public static class QuyTacThongBao
 {
     public const string SapHan = "Nhiệm vụ sắp đến hạn", QuaHan = "Nhiệm vụ đã quá hạn";
 
-    // Mỗi nhiệm vụ có một dòng thông báo theo chỉ mục duy nhất hiện có.
-    // Khi quá hạn, thay nội dung nhắc bằng thông báo quá hạn chưa đọc.
+    // Đồng bộ thông báo trực tiếp theo nhiệm vụ, gồm nhắc mặc định và cảnh báo quá hạn.
     public static IReadOnlyList<Domain.Entities.ThongBao> DongBo(IReadOnlyList<NhiemVu> tasks,
         IReadOnlyList<Domain.Entities.ThongBao> existing, NguoiDung user, DateTimeOffset now)
     {
@@ -32,6 +31,9 @@ public static class QuyTacThongBao
             { if (row is not null) Cancel(row, now); continue; }
             var reminder = due.Value.AddHours(-(task.NhacTruocGio ?? user.NhacTruocGio));
             var overdue = due.Value < now;
+            if (task.MocNhacTruocPhut is { Length: > 0 } offsets &&
+                (!overdue || (offsets.Contains(0) && due.Value >= now - QuyTacLichNhac.DoTreKiemTra)))
+                continue;
             var marker = overdue ? due.Value : reminder;
             var title = overdue ? QuaHan : SapHan;
             if (now < reminder)

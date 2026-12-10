@@ -1,5 +1,7 @@
 # Các bảng database đang sử dụng
 
+**Cập nhật 01/12/2026:** Neon có **18 bảng nghiệp vụ và 29 khóa ngoại** sau khi áp dụng `20261201073810_ThemLichNhacNhiemVu`. Bảng `lich_nhac` mới lưu từng mốc nhắc tùy chỉnh của nhiệm vụ. `thong_bao.ma_lich_nhac` cho phép NULL và có chỉ mục duy nhất để một mốc tạo tối đa một thông báo. Số liệu bên dưới là ảnh chụp lịch sử ngày 15/11/2026. Xem [bản ghi triển khai](history/2026-12-01-lich-nhac-va-popup.md).
+
 Đối chiếu code BE/FE và database Development ngày **15/11/2026**. Sau migration `20261115080829_DonBangToChucVaLichNhacCu`, còn **17 bảng nghiệp vụ, 27 khóa ngoại**, cộng bảng hạ tầng `__EFMigrationsHistory`. Không còn migration chờ áp dụng. Số bản ghi dưới đây là ảnh chụp tại thời điểm kiểm tra, tính cả dữ liệu nằm trong thùng rác khi có bộ lọc xóa mềm.
 
 ## Những bảng giữ lại

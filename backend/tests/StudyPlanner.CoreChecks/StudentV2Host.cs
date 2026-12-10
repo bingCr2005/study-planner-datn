@@ -55,7 +55,7 @@ public static class StudentV2Host
         {
             var suffix = Guid.NewGuid().ToString("N");
             var created = await auth.DangKyAsync(new DangKyRequest { Email = suffix + "@example.test", HoTen = "[LPTEST-V2] " + label,
-                MatKhau = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)), MaSoSinhVien = "QA" + suffix,
+                MatKhau = Convert.ToBase64String(RandomNumberGenerator.GetBytes(15)), MaSoSinhVien = "QA" + suffix,
                 TenTruong = "Test isolated", TenLop = "QA", NganhHoc = "QA" }, default);
             var user = await db.DanhSachNguoiDung.SingleAsync(u => u.Ma == created.Ma);
             if (label == "admin") { user.VaiTro = VaiTroNguoiDung.Admin; await db.SaveChangesAsync(); }

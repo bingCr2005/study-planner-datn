@@ -62,7 +62,7 @@ public sealed class MoTaSwagger : IOperationFilter, ISchemaFilter
         ["email"] = "Địa chỉ email hợp lệ; không trùng tài khoản khác sau khi chuẩn hóa.",
         ["taiKhoan"] = "Email hoặc mã sinh viên của tài khoản. Giữ số 0 đầu mã sinh viên.",
         ["hoTen"] = "Họ và tên người dùng; bắt buộc, tối đa 200 ký tự.",
-        ["matKhau"] = "Mật khẩu tạo tài khoản, dài 8–128 ký tự.",
+        ["matKhau"] = "Mật khẩu dài từ 8 đến 20 ký tự.",
         ["maSoSinhVien"] = "Mã sinh viên; có thể null. Khi có giá trị phải duy nhất trong đơn vị triển khai.",
         ["nganhHoc"] = "Ngành học; có thể null, tối đa 200 ký tự.",
         ["dangHoatDong"] = "true = hoạt động; false = vô hiệu hóa.",
