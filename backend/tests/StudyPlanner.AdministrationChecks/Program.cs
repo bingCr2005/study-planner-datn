@@ -103,7 +103,7 @@ try
     await Get("/api/v1/admin/users/not-an-id", HttpStatusCode.BadRequest);
 
     // Mật khẩu giả lập chỉ tồn tại trong bộ nhớ, không hardcode vào ví dụ/tài liệu.
-    var password = Guid.NewGuid().ToString("N") + "aA1!";
+    var password = Guid.NewGuid().ToString("N")[..16] + "aA1!";
     var user = await Post("/api/v1/admin/users", new { email = "Student@Example.test", hoTen = "Sinh viên thử", matKhau = password,
         tenTruong = "  Trường tự khai  ", tenLop = "  CNTT01  ", maSoSinhVien = "  SV001  ", vaiTro = "Admin" });
     var userId = Id(user);

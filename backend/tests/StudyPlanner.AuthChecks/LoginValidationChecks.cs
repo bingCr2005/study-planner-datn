@@ -27,7 +27,8 @@ internal static class LoginValidationChecks
             ("0306000001", null, "MatKhau"), ("0306000001", "", "MatKhau"),
             ("0306000001", "        ", "MatKhau"),
             ("an@", "Test1234!", "TaiKhoan"), ("an@@example.com", "Test1234!", "TaiKhoan"),
-            ("0306000001", new string('a', 129), "MatKhau")
+            ("0306000001", "1234567", "MatKhau"),
+            ("0306000001", new string('a', 21), "MatKhau")
         };
         foreach (var symbol in "+-.!#$%&/\\:;()[]{}<> =\n\t")
             invalid.Add(("SV" + symbol + "001", "Test1234!", "TaiKhoan"));
@@ -36,19 +37,21 @@ internal static class LoginValidationChecks
             invalid.Add(("SV" + quote + "001", "Test1234!", "TaiKhoan"));
         }
         foreach (var account in new[] { "0306000001", "SvABC01", "SV_01", "AN@EXAMPLE.COM", "first-last+tag@example.com", "first_last@example.com", "admin@caothang.edu.vn", " 0306000001 ", "SinhViên01", new string('a', 320) })
-        foreach (var password in new[] { "a", "1234567", "12345678", new string('a', 128), " Test!@#$%&*()_+-= ", "Test1234!\n", " Test'\"`‘’“” ", "        a" })
+        foreach (var password in new[] { "12345678", new string('a', 20), " Test!@#$%&*()_+-= ", "Test1234!\n", " Test'\"`‘’“” ", "        a" })
         {
             var request = new DangNhapRequest { TaiKhoan = account, MatKhau = password };
             Check(Validator.TryValidateObject(request, new ValidationContext(request), [], true), "Valid login DTO");
             Check(request.TaiKhoan == account && request.MatKhau == password, "Validation preserves credentials");
         }
 
-        // Độ dài tối thiểu thuộc luồng tạo mật khẩu, không chặn tài khoản cũ lúc đăng nhập.
-        foreach (var password in new[] { "", "        ", "1234567", new string('a', 129), "12345678", new string('a', 128), " Test'\"`‘’“” ", "        a" })
+        // Mật khẩu mới phải qua cùng các biên độ dài ở đăng ký, đổi mật khẩu và tạo tài khoản.
+        foreach (var password in new[] { "", "        ", "1234567", new string('a', 21), "12345678", new string('a', 20), " Test'\"`‘’“” ", "        a" })
         {
-            var expected = !string.IsNullOrWhiteSpace(password) && password.Length is >= 8 and <= 128;
+            var expected = !string.IsNullOrWhiteSpace(password) && password.Length is >= 8 and <= 20;
             var registration = new DangKyRequest { Email = "student-name+tag@example.com", HoTen = "Kiểm thử", MatKhau = password,
                 MaSoSinhVien = "SV_001", TenTruong = "Trường", TenLop = "Lớp", NganhHoc = "Ngành" };
+            var managedAccount = new TaoNguoiDungRequest { Email = "student-name+tag@example.com", HoTen = "Kiểm thử", MatKhau = password };
+            Check(Validator.TryValidateObject(managedAccount, new ValidationContext(managedAccount), [], true) == expected, "Managed account password policy");
             var change = new DoiMatKhauRequest { MatKhauHienTai = "short", MatKhauMoi = password };
             Check(Validator.TryValidateObject(registration, new ValidationContext(registration), [], true) == expected, "Registration password policy");
             Check(Validator.TryValidateObject(change, new ValidationContext(change), [], true) == expected, "New password policy");

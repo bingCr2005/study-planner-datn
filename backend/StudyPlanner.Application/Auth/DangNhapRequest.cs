@@ -12,7 +12,7 @@ public sealed class DangNhapRequest
     public string TaiKhoan { get; init; } = "";
 
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
-    [StringLength(128, ErrorMessage = "Mật khẩu không được dài quá 128 ký tự.")]
+    [StringLength(20, MinimumLength = 8, ErrorMessage = "Mật khẩu cần từ 8 đến 20 ký tự.")]
     public string MatKhau { get; init; } = "";
 }
 

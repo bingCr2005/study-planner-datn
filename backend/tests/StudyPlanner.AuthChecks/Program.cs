@@ -327,7 +327,7 @@ try
         }
     }
     await AssertRetiredRoutes("Anonymous");
-    var password = Guid.NewGuid().ToString("N");
+    var password = Guid.NewGuid().ToString("N")[..20];
     JsonObject Registration() => new()
     {
         ["email"] = "validation@example.test", ["hoTen"] = "Sinh viên", ["matKhau"] = password,
@@ -427,7 +427,7 @@ try
     await AssertRetiredRoutes("Admin");
     await using (var db = new ApplicationDbContext(options)) { (await db.DanhSachNguoiDung.FindAsync(id))!.VaiTro = VaiTroNguoiDung.Student; await db.SaveChangesAsync(); }
     await Send(HttpMethod.Get, "/api/v1/admin/users", null, 403);
-    var nextPassword = Guid.NewGuid().ToString("N");
+    var nextPassword = Guid.NewGuid().ToString("N")[..20];
     await Send(HttpMethod.Post, "/api/v1/users/me/change-password", new { matKhauHienTai = "wrong", matKhauMoi = nextPassword }, 401);
     var changedPassword = await Send(HttpMethod.Post, "/api/v1/users/me/change-password", new { matKhauHienTai = password, matKhauMoi = nextPassword }, 200);
     Check(changedPassword.GetProperty("thongBao").GetString() == "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
